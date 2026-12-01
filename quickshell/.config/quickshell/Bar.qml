@@ -4,7 +4,6 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import "widgets"
 import "ui"
-import "details"
 
 Scope {
   Variants {
@@ -15,22 +14,8 @@ Scope {
       required property var modelData
       screen: modelData
 
-      // Name of the open details popup ("" when none is open).
-      property string openDetails: ""
-
-      function popupFor(name) {
-        return {
-          audio: audioPopup,
-          bluetooth: bluetoothPopup,
-          wifi: wifiPopup,
-          battery: batteryPopup,
-          power: powerPopup
-        }[name] ?? audioPopup
-      }
-
-      function toggleDetails(name) {
-        bar.openDetails = bar.openDetails === name ? "" : name
-      }
+      readonly property bool controlCenterOpen: ControlCenterState.screen === modelData.name
+      readonly property bool calendarOpen: ControlCenterState.calendarScreen === modelData.name
 
       color: "transparent"
 
@@ -40,136 +25,91 @@ Scope {
         right: true
       }
 
-      implicitHeight: 40
+      // Islands float Theme.barMargin below the screen edge.
+      implicitHeight: Theme.barHeight + (Settings.islands ? Theme.barMargin : 0)
 
       // Keyboard is needed e.g. to type a Wi-Fi password.
-      WlrLayershell.keyboardFocus: bar.openDetails !== ""
+      WlrLayershell.keyboardFocus: bar.controlCenterOpen
         ? WlrKeyboardFocus.OnDemand
         : WlrKeyboardFocus.None
 
-      // The bar is whitelisted in the grab, so clicking another widget switches
-      // popups directly; clicking outside the bar and popup closes it.
+      // Clicking outside the bar and the open popup closes it.
       HyprlandFocusGrab {
-        active: bar.openDetails !== ""
-        windows: [bar.popupFor(bar.openDetails), bar]
-        onCleared: bar.openDetails = ""
+        active: bar.controlCenterOpen || bar.calendarOpen
+        windows: [controlCenter, calendar, bar]
+        onCleared: ControlCenterState.close()
       }
 
-      WorkspaceWidget {
+      // Full-width style: one glass strip with a hairline at the bottom.
+      Rectangle {
+        visible: !Settings.islands
+        anchors.fill: parent
+        color: Theme.background
+
+        Rectangle {
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          height: 1
+          color: Theme.outline
+        }
+      }
+
+      BarGroup {
         anchors.left: parent.left
-        anchors.leftMargin: 10
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.leftMargin: Settings.islands ? Theme.barMargin : 0
+        anchors.top: parent.top
+        anchors.topMargin: Settings.islands ? Theme.barMargin : 0
+
+        WorkspaceWidget { }
       }
 
-      ClockWidget {
-        anchors.centerIn: parent
+      BarGroup {
+        id: clockGroup
+        highlighted: bar.calendarOpen
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: Settings.islands ? Theme.barMargin : 0
+
+        ClockWidget {
+          onClicked: ControlCenterState.toggleCalendar(bar.modelData.name)
+        }
       }
 
-      Row {
-        spacing: 5
-        anchors.rightMargin: 10
-        anchors.verticalCenter: parent.verticalCenter
+      // Status island: every icon opens the Control Center.
+      BarGroup {
+        id: statusGroup
+        highlighted: bar.controlCenterOpen
         anchors.right: parent.right
+        anchors.rightMargin: Settings.islands ? Theme.barMargin : 0
+        anchors.top: parent.top
+        anchors.topMargin: Settings.islands ? Theme.barMargin : 0
 
         AudioWidget {
-          id: audioWidget
-
-          selected: audioPopup.visible
-          onClicked: bar.toggleDetails("audio")
+          onClicked: ControlCenterState.toggle(bar.modelData.name)
         }
         BluetoothWidget {
-          id: bluetoothWidget
-
-          selected: bluetoothPopup.visible
-          onClicked: bar.toggleDetails("bluetooth")
+          onClicked: ControlCenterState.toggle(bar.modelData.name)
         }
         WifiWidget {
-          id: wifiWidget
-
-          selected: wifiPopup.visible
-          onClicked: bar.toggleDetails("wifi")
+          onClicked: ControlCenterState.toggle(bar.modelData.name)
         }
         BatteryWidget {
-          id: batteryWidget
-
-          selected: batteryPopup.visible
-          onClicked: bar.toggleDetails("battery")
-        }
-        PowerWidget {
-          id: powerWidget
-
-          selected: powerPopup.visible
-          onClicked: bar.toggleDetails("power")
+          onClicked: ControlCenterState.toggle(bar.modelData.name)
         }
       }
 
-      DetailsPopup {
-        id: audioPopup
-        anchor.item: audioWidget
-        visible: bar.openDetails === "audio"
-        title: "Sound"
-        subtitle: audioDetails.summary
-
-        AudioDetails {
-          id: audioDetails
-          width: parent.width
-        }
+      CalendarPopup {
+        id: calendar
+        anchor.item: clockGroup
+        visible: bar.calendarOpen
       }
 
-      DetailsPopup {
-        id: wifiPopup
-        anchor.item: wifiWidget
-        visible: bar.openDetails === "wifi"
-        title: "Network"
-        subtitle: wifiDetails.summary
-
-        WifiDetails {
-          id: wifiDetails
-          width: parent.width
-          active: wifiPopup.visible
-        }
-      }
-
-      DetailsPopup {
-        id: batteryPopup
-        anchor.item: batteryWidget
-        visible: bar.openDetails === "battery"
-        title: "Battery"
-        subtitle: batteryDetails.summary
-
-        BatteryDetails {
-          id: batteryDetails
-          width: parent.width
-        }
-      }
-
-      DetailsPopup {
-        id: bluetoothPopup
-        anchor.item: bluetoothWidget
-        visible: bar.openDetails === "bluetooth"
-        title: "Bluetooth"
-        subtitle: bluetoothDetails.summary
-
-        BluetoothDetails {
-          id: bluetoothDetails
-          width: parent.width
-          active: bluetoothPopup.visible
-        }
-      }
-
-      DetailsPopup {
-        id: powerPopup
-        anchor.item: powerWidget
-        visible: bar.openDetails === "power"
-        title: "Power"
-        subtitle: powerDetails.summary
-
-        PowerDetails {
-          id: powerDetails
-          width: parent.width
-          active: powerPopup.visible
-          onActionTriggered: bar.openDetails = ""
-        }
+      ControlCenter {
+        id: controlCenter
+        anchor.item: statusGroup
+        visible: bar.controlCenterOpen
+        onCloseRequested: ControlCenterState.close()
       }
     }
   }
