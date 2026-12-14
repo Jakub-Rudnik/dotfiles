@@ -265,6 +265,15 @@ hl.config({
         touchpad = {
             natural_scroll = true,
         },
+
+        -- Touchscreen and pen only cover the built-in panel; quickshell's
+        -- TabletMode service rotates them together with it.
+        touchdevice = {
+            output = "eDP-1",
+        },
+        tablet = {
+            output = "eDP-1",
+        },
     },
     misc = {
         middle_click_paste = false,
@@ -338,6 +347,13 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- logind must ignore lid events so it doesn't suspend independently (see lid.py).
 hl.bind("switch:on:Lid Switch",  hl.dsp.exec_cmd("python3 ~/.config/hypr/lid.py close"), { locked = true })
 hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd("python3 ~/.config/hypr/lid.py open"),  { locked = true })
+
+-- Tablet mode (screen folded back): both devices report it, quickshell
+-- re-reads the real state from thinkpad_acpi (services/TabletMode.qml).
+for _, dev in ipairs({ "Intel HID switches", "ThinkPad Extra Buttons" }) do
+    hl.bind("switch:on:" .. dev,  hl.dsp.exec_cmd("qs ipc call tablet refresh"), { locked = true })
+    hl.bind("switch:off:" .. dev, hl.dsp.exec_cmd("qs ipc call tablet refresh"), { locked = true })
+end
 
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
