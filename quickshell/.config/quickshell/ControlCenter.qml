@@ -41,23 +41,6 @@ PopupWindow {
     readonly property var currentProfile:
         profiles.find(p => p.profile === PowerProfiles.profile) ?? profiles[0]
 
-    // Same command as the logout keybind in hyprland.lua.
-    readonly property string logoutCommand:
-        "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"
-
-    readonly property var actions: [
-        { id: "lock", icon: "󰌾", title: "Lock", confirm: false,
-            command: ["sh", "-c", "~/.config/hypr/lock.sh"] },
-        { id: "suspend", icon: "󰒲", title: "Suspend", confirm: false,
-            command: ["systemctl", "suspend"] },
-        { id: "logout", icon: "󰍃", title: "Log out", confirm: true,
-            command: ["sh", "-c", root.logoutCommand] },
-        { id: "reboot", icon: "󰜉", title: "Restart", confirm: true,
-            command: ["systemctl", "reboot"] },
-        { id: "poweroff", icon: "󰐥", title: "Shut down", confirm: true,
-            command: ["systemctl", "poweroff"] }
-    ]
-
     function run(action) {
         if (action.confirm && root.pendingAction !== action.id) {
             root.pendingAction = action.id
@@ -65,7 +48,7 @@ PopupWindow {
         }
         root.pendingAction = ""
         root.closeRequested()
-        Quickshell.execDetached(action.command)
+        Session.run(action)
     }
 
     function volumeIcon() {
@@ -229,30 +212,14 @@ PopupWindow {
                     }
                 }
 
-                Column {
+                TileText {
                     anchors.left: art.right
                     anchors.leftMargin: 10
                     anchors.right: controls.left
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 1
-
-                    Text {
-                        width: parent.width
-                        elide: Text.ElideRight
-                        text: root.player?.trackTitle || root.player?.identity || ""
-                        color: Theme.foreground
-                        font.pixelSize: Theme.titleSize
-                        font.bold: true
-                    }
-
-                    Text {
-                        width: parent.width
-                        elide: Text.ElideRight
-                        text: root.player?.trackArtist || root.player?.identity || ""
-                        color: Theme.muted
-                        font.pixelSize: Theme.subtitleSize
-                    }
+                    title: root.player?.trackTitle || root.player?.identity || ""
+                    subtitle: root.player?.trackArtist || root.player?.identity || ""
                 }
 
                 Row {
@@ -346,7 +313,7 @@ PopupWindow {
                 spacing: 8
 
                 Repeater {
-                    model: root.actions
+                    model: Session.actions
 
                     CCButton {
                         required property var modelData
@@ -365,7 +332,7 @@ PopupWindow {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
                 text: root.pendingAction !== ""
-                    ? "Click again to " + root.actions.find(a => a.id === root.pendingAction).title.toLowerCase()
+                    ? "Click again to " + Session.actions.find(a => a.id === root.pendingAction).title.toLowerCase()
                     : ""
                 color: Theme.muted
                 font.pixelSize: Theme.subtitleSize

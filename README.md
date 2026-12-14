@@ -120,3 +120,26 @@ make install
 - **Super + Tab** opens the window overview with the mouse too.
 - Never guard `hl.plugin.load()` with `if not hl.plugin.hyprgrass`: Hyprland
   then loads and unloads the plugin in a loop until it crashes.
+
+## Launcher (Quickshell)
+
+**Super + Space** or `qs ipc call launcher toggle` (bottom edge swipe in tablet
+mode). On the desktop it is a Raycast-style command palette (empty search
+lists apps, recently used first); in tablet mode it goes full screen with an
+app grid. Results come from the providers in
+`quickshell/.config/quickshell/launcher/providers/`:
+
+| Provider   | Prefix | Finds                                              |
+|------------|--------|----------------------------------------------------|
+| Apps       |        | desktop entries; desktop actions as 2nd actions    |
+| Calculator | `=`    | math, units, currencies via `qalc` (`10 usd to pln`) |
+| Windows    |        | open windows; Enter focuses, Shift+Enter closes    |
+| System     | `>`    | lock/suspend/log out/restart/shut down, shell commands |
+| WebSearch  | `?`    | fallback, always last                              |
+
+Rank = fuzzy score (`launcher/Fuzzy.js`) × provider weight + frecency bonus
+(`launcher/Usage.qml`, history in Quickshell's state dir). Up/Down, Tab or
+Ctrl+N/P picks, Enter runs, Shift+Enter runs the second action, Ctrl+K or →
+opens all actions of the result (press-and-hold on touch). Restart, log out
+and shut down need Enter twice. New source: subclass `launcher/Provider.qml` and
+list it in `launcher/Search.qml`.
