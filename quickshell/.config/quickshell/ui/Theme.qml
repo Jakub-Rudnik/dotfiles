@@ -8,6 +8,7 @@ import Quickshell
 Singleton {
     readonly property color background: "#5c202024"       // bar islands
     readonly property color popupBackground: "#6b202024"  // Control Center
+    readonly property color menuBackground: "#f0202024"    // menus over a glass panel (launcher actions)
     readonly property color foreground: "#ffffff"
     readonly property color outline: "#29ffffff"
     readonly property color muted: "#a6ffffff"
