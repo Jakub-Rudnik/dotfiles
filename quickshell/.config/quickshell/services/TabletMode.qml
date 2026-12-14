@@ -76,6 +76,12 @@ Singleton {
 
     Component.onCompleted: refresh()
 
+    Binding {
+        target: Theme
+        property: "touch"
+        value: root.active
+    }
+
     // hyprland.lua resets the panel to upright on reload.
     Connections {
         target: Hyprland

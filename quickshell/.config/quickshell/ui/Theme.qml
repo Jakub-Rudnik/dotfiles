@@ -19,9 +19,12 @@ Singleton {
     readonly property color accent: "#ebffffff"           // "on" toggles, slider fill
     readonly property color accentText: "#141416"
 
-    readonly property int barHeight: 34
+    // Larger touch targets in tablet mode (set by services/TabletMode.qml).
+    property bool touch: false
+
+    readonly property int barHeight: touch ? 44 : 34
     readonly property int barMargin: 6                    // islands gap to screen edge
-    readonly property int widgetHeight: 26
+    readonly property int widgetHeight: touch ? 36 : 26
     readonly property int radius: 8
     readonly property int popupRadius: 20
     readonly property int tileRadius: 14
@@ -39,6 +42,6 @@ Singleton {
     readonly property int sectionSize: 11
 
     readonly property string iconFont: "Symbols Nerd Font"
-    readonly property int iconSize: 15
+    readonly property int iconSize: touch ? 18 : 15
     readonly property int cardIconSize: 20
 }

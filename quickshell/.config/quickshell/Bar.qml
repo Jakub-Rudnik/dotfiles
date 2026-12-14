@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import "services"
 import "widgets"
 import "ui"
 
@@ -73,6 +74,37 @@ Scope {
 
         ClockWidget {
           onClicked: ControlCenterState.toggleCalendar(bar.modelData.name)
+        }
+      }
+
+      // Touch controls on the built-in panel while in tablet mode: the
+      // keyboard is folded away, so these replace the usual keybinds.
+      BarGroup {
+        visible: TabletMode.active && bar.modelData.name === TabletMode.panel
+        anchors.right: statusGroup.left
+        anchors.rightMargin: Settings.islands ? Theme.barMargin : Theme.spacing
+        anchors.top: parent.top
+        anchors.topMargin: Settings.islands ? Theme.barMargin : 0
+
+        WidgetCard {
+          icon: "󰀻"   // apps
+          // No Esc in tablet mode: a second tap closes it.
+          onClicked: Quickshell.execDetached(["sh", "-c", "pkill -x hyprlauncher || hyprlauncher"])
+        }
+        WidgetCard {
+          visible: Osk.installed
+          icon: "󰌌"   // keyboard
+          onClicked: Osk.toggle()
+        }
+        WidgetCard {
+          icon: TabletMode.rotationLock ? "󰑸" : "󰑵"
+          selected: TabletMode.rotationLock
+          onClicked: Settings.setRotationLock(!TabletMode.rotationLock)
+        }
+        WidgetCard {
+          visible: Hyprland.activeToplevel !== null
+          icon: "󰅖"   // close
+          onClicked: Hyprland.dispatch("hl.dsp.window.close()")
         }
       }
 

@@ -8,6 +8,8 @@ STOW     := stow --dir=$(CURDIR) --target=$(TARGET)
 DEPS := stow hyprland hyprlock hyprpaper hypridle hyprpolkitagent hyprlauncher \
         quickshell pipewire pipewire-jack wireplumber realtime-privileges \
         python brightnessctl
+# From the AUR (yay -S ...): on-screen keyboard used in tablet mode.
+AUR_DEPS := wvkbd
 
 .DEFAULT_GOAL := help
 .PHONY: help install uninstall check deps reload
@@ -28,8 +30,9 @@ uninstall: ## Remove the package symlinks from $HOME
 check: ## Dry run: show what install would change and any conflicts
 	$(STOW) -n -v --restow $(PACKAGES)
 
-deps: ## Install required packages with pacman
+deps: ## Install required packages with pacman (and AUR ones with yay)
 	sudo pacman -S --needed $(DEPS)
+	yay -S --needed $(AUR_DEPS)
 
 reload: ## Reload Hyprland and restart hyprpaper
 	hyprctl reload

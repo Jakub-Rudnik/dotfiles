@@ -427,6 +427,14 @@ hl.layer_rule({
     ignore_alpha = 0.05,
 })
 
+-- On-screen keyboard (wvkbd, started by quickshell in tablet mode).
+hl.layer_rule({
+    name  = "wvkbd-glass",
+    match = { namespace = "^wvkbd$" },
+    blur         = true,
+    ignore_alpha = 0.05,
+})
+
 -- Hyprland-run windowrule
 hl.window_rule({
     name  = "move-hyprland-run",
