@@ -18,6 +18,7 @@ Singleton {
     readonly property color selected: "#33ffffff"         // active chip
     readonly property color accent: "#ebffffff"           // "on" toggles, slider fill
     readonly property color accentText: "#141416"
+    readonly property color scrim: "#59000000"            // behind launcher / overview
 
     // Larger touch targets in tablet mode (set by services/TabletMode.qml).
     property bool touch: false

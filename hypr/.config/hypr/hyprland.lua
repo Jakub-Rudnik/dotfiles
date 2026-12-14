@@ -355,6 +355,8 @@ hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("qs ipc call bar toggleStyle"))
 -- Control Center on the focused monitor.
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("qs ipc call controlCenter toggle"))
+-- Window overview (quickshell Overview.qml; also a touch gesture in tablet mode).
+hl.bind(mainMod .. " + TAB", hl.dsp.exec_cmd("qs ipc call overview toggle"))
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))

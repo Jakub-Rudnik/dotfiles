@@ -88,8 +88,13 @@ Scope {
 
         WidgetCard {
           icon: "󰀻"   // apps
-          // No Esc in tablet mode: a second tap closes it.
-          onClicked: Quickshell.execDetached(["sh", "-c", "pkill -x hyprlauncher || hyprlauncher"])
+          selected: OverlayState.launcherScreen === bar.modelData.name
+          onClicked: OverlayState.toggleLauncher(bar.modelData.name)
+        }
+        WidgetCard {
+          icon: "󰕰"   // window overview
+          selected: OverlayState.overviewScreen === bar.modelData.name
+          onClicked: OverlayState.toggleOverview(bar.modelData.name)
         }
         WidgetCard {
           visible: Osk.installed
