@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import "services"
 import "widgets"
 import "ui"
 
@@ -76,6 +77,42 @@ Scope {
         }
       }
 
+      // Touch controls on the built-in panel while in tablet mode: the
+      // keyboard is folded away, so these replace the usual keybinds.
+      BarGroup {
+        visible: TabletMode.active && bar.modelData.name === TabletMode.panel
+        anchors.right: statusGroup.left
+        anchors.rightMargin: Settings.islands ? Theme.barMargin : Theme.spacing
+        anchors.top: parent.top
+        anchors.topMargin: Settings.islands ? Theme.barMargin : 0
+
+        WidgetCard {
+          icon: "󰀻"   // apps
+          selected: OverlayState.launcherScreen === bar.modelData.name
+          onClicked: OverlayState.toggleLauncher(bar.modelData.name)
+        }
+        WidgetCard {
+          icon: "󰕰"   // window overview
+          selected: OverlayState.overviewScreen === bar.modelData.name
+          onClicked: OverlayState.toggleOverview(bar.modelData.name)
+        }
+        WidgetCard {
+          visible: Osk.installed
+          icon: "󰌌"   // keyboard
+          onClicked: Osk.toggle()
+        }
+        WidgetCard {
+          icon: TabletMode.rotationLock ? "󰑸" : "󰑵"
+          selected: TabletMode.rotationLock
+          onClicked: Settings.setRotationLock(!TabletMode.rotationLock)
+        }
+        WidgetCard {
+          visible: Hyprland.activeToplevel !== null
+          icon: "󰅖"   // close
+          onClicked: Hyprland.dispatch("hl.dsp.window.close()")
+        }
+      }
+
       // Status island: every icon opens the Control Center.
       BarGroup {
         id: statusGroup
@@ -85,6 +122,9 @@ Scope {
         anchors.top: parent.top
         anchors.topMargin: Settings.islands ? Theme.barMargin : 0
 
+        CapsLockWidget {
+          onClicked: ControlCenterState.toggle(bar.modelData.name)
+        }
         AudioWidget {
           onClicked: ControlCenterState.toggle(bar.modelData.name)
         }

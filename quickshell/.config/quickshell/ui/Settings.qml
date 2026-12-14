@@ -12,9 +12,15 @@ Singleton {
     // "islands" (floating pills) or "full" (edge-to-edge bar).
     readonly property string barStyle: adapter.barStyle
     readonly property bool islands: barStyle !== "full"
+    // Keeps the panel's current rotation in tablet mode.
+    readonly property bool rotationLock: adapter.rotationLock
 
     function setBarStyle(style) {
         adapter.barStyle = style === "full" ? "full" : "islands"
+    }
+
+    function setRotationLock(locked) {
+        adapter.rotationLock = locked
     }
 
     FileView {
@@ -30,6 +36,7 @@ Singleton {
         JsonAdapter {
             id: adapter
             property string barStyle: "islands"
+            property bool rotationLock: false
         }
     }
 

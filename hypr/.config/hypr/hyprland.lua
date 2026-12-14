@@ -265,6 +265,15 @@ hl.config({
         touchpad = {
             natural_scroll = true,
         },
+
+        -- Touchscreen and pen only cover the built-in panel; quickshell's
+        -- TabletMode service rotates them together with it.
+        touchdevice = {
+            output = "eDP-1",
+        },
+        tablet = {
+            output = "eDP-1",
+        },
     },
     misc = {
         middle_click_paste = false,
@@ -276,6 +285,45 @@ hl.gesture({
     direction = "horizontal",
     action = "workspace"
 })
+
+-- Touchscreen gestures via the hyprgrass plugin (build it with `make hyprgrass`).
+-- Call hl.plugin.load() on every pass, never only `if not hl.plugin.hyprgrass`:
+-- a plugin missing from a pass gets unloaded, the load reloads the config, and
+-- the two alternate until Hyprland overflows its stack and crashes.
+local hyprgrassPath = os.getenv("HOME") .. "/.local/share/hyprgrass/libhyprgrass.so"
+local hyprgrassFile = io.open(hyprgrassPath, "r")
+if hyprgrassFile then
+    hyprgrassFile:close()
+    hl.plugin.load(hyprgrassPath)
+end
+
+if hl.plugin.hyprgrass then
+    local hg = hl.plugin.hyprgrass
+
+    hl.config({
+        plugin = {
+            hyprgrass = {
+                sensitivity = 4.0, -- default is too low for a 14" panel
+                long_press_delay = 400,
+                edge_margin = 15,
+            },
+        },
+    })
+
+    -- Edges: left/right switch workspaces (follows the finger), top opens
+    -- the Control Center, bottom the app launcher.
+    hg.gesture({ pattern = { kind = "edge", origin = "left",  direction = "horizontal" }, action = "workspace" })
+    hg.gesture({ pattern = { kind = "edge", origin = "right", direction = "horizontal" }, action = "workspace" })
+    hg.bind({ pattern = { kind = "edge", origin = "up",   direction = "down" }, action = hl.dsp.exec_cmd("qs ipc call controlCenter toggle") })
+    hg.bind({ pattern = { kind = "edge", origin = "down", direction = "up" },   action = hl.dsp.exec_cmd("qs ipc call launcher toggle") })
+
+    -- Three fingers: swipe workspaces, swipe up for the window overview,
+    -- tap for the keyboard, long-press to drag a window.
+    hg.gesture({ pattern = { kind = "swipe", fingers = 3, direction = "horizontal" }, action = "workspace" })
+    hg.bind({ pattern = { kind = "swipe", fingers = 3, direction = "up" }, action = hl.dsp.exec_cmd("qs ipc call overview toggle") })
+    hg.bind({ pattern = { kind = "tap", fingers = 3 }, action = hl.dsp.exec_cmd("qs ipc call osk toggle") })
+    hg.bind({ pattern = { kind = "longpress", fingers = 3 }, action = hl.dsp.window.drag(), mouse = true })
+end
 
 -- Example per-device config
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Devices/ for more
@@ -307,6 +355,8 @@ hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("qs ipc call bar toggleStyle"))
 -- Control Center on the focused monitor.
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("qs ipc call controlCenter toggle"))
+-- Window overview (quickshell Overview.qml; also a touch gesture in tablet mode).
+hl.bind(mainMod .. " + TAB", hl.dsp.exec_cmd("qs ipc call overview toggle"))
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
@@ -338,6 +388,13 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- logind must ignore lid events so it doesn't suspend independently (see lid.py).
 hl.bind("switch:on:Lid Switch",  hl.dsp.exec_cmd("python3 ~/.config/hypr/lid.py close"), { locked = true })
 hl.bind("switch:off:Lid Switch", hl.dsp.exec_cmd("python3 ~/.config/hypr/lid.py open"),  { locked = true })
+
+-- Tablet mode (screen folded back): both devices report it, quickshell
+-- re-reads the real state from thinkpad_acpi (services/TabletMode.qml).
+for _, dev in ipairs({ "Intel HID switches", "ThinkPad Extra Buttons" }) do
+    hl.bind("switch:on:" .. dev,  hl.dsp.exec_cmd("qs ipc call tablet refresh"), { locked = true })
+    hl.bind("switch:off:" .. dev, hl.dsp.exec_cmd("qs ipc call tablet refresh"), { locked = true })
+end
 
 -- Laptop multimedia keys for volume and LCD brightness
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
@@ -408,6 +465,14 @@ hl.layer_rule({
     match = { namespace = "^quickshell$" },
     blur        = true,
     blur_popups = true,
+    ignore_alpha = 0.05,
+})
+
+-- On-screen keyboard (wvkbd, started by quickshell in tablet mode).
+hl.layer_rule({
+    name  = "wvkbd-glass",
+    match = { namespace = "^wvkbd$" },
+    blur         = true,
     ignore_alpha = 0.05,
 })
 

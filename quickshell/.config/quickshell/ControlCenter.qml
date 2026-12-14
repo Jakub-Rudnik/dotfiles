@@ -305,6 +305,38 @@ PopupWindow {
                 }
             }
 
+            Row {
+                visible: root.page === ""
+                width: parent.width
+                spacing: 8
+
+                CCTile {
+                    width: (parent.width - parent.spacing) / 2
+                    checked: TabletMode.active
+                    icon: "󰓶"
+                    title: "Tablet"
+                    subtitle: TabletMode.hardware ? "Folded"
+                        : TabletMode.forced ? "On"
+                        : "Off"
+
+                    onToggled: TabletMode.setForced(!TabletMode.forced)
+                    onClicked: TabletMode.setForced(!TabletMode.forced)
+                }
+
+                CCTile {
+                    width: (parent.width - parent.spacing) / 2
+                    checked: !TabletMode.rotationLock
+                    icon: TabletMode.rotationLock ? "󰑸" : "󰑵"
+                    title: "Auto-rotate"
+                    subtitle: TabletMode.rotationLock ? "Locked"
+                        : TabletMode.active ? "On"
+                        : "In tablet mode"
+
+                    onToggled: Settings.setRotationLock(!TabletMode.rotationLock)
+                    onClicked: Settings.setRotationLock(!TabletMode.rotationLock)
+                }
+            }
+
             // Session actions as tiles across the full width; confirm ones
             // need a second click.
             Row {
