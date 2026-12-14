@@ -286,6 +286,45 @@ hl.gesture({
     action = "workspace"
 })
 
+-- Touchscreen gestures via the hyprgrass plugin (build it with `make hyprgrass`).
+-- Call hl.plugin.load() on every pass, never only `if not hl.plugin.hyprgrass`:
+-- a plugin missing from a pass gets unloaded, the load reloads the config, and
+-- the two alternate until Hyprland overflows its stack and crashes.
+local hyprgrassPath = os.getenv("HOME") .. "/.local/share/hyprgrass/libhyprgrass.so"
+local hyprgrassFile = io.open(hyprgrassPath, "r")
+if hyprgrassFile then
+    hyprgrassFile:close()
+    hl.plugin.load(hyprgrassPath)
+end
+
+if hl.plugin.hyprgrass then
+    local hg = hl.plugin.hyprgrass
+
+    hl.config({
+        plugin = {
+            hyprgrass = {
+                sensitivity = 4.0, -- default is too low for a 14" panel
+                long_press_delay = 400,
+                edge_margin = 15,
+            },
+        },
+    })
+
+    -- Edges: left/right switch workspaces (follows the finger), top opens
+    -- the Control Center, bottom the app launcher.
+    hg.gesture({ pattern = { kind = "edge", origin = "left",  direction = "horizontal" }, action = "workspace" })
+    hg.gesture({ pattern = { kind = "edge", origin = "right", direction = "horizontal" }, action = "workspace" })
+    hg.bind({ pattern = { kind = "edge", origin = "up",   direction = "down" }, action = hl.dsp.exec_cmd("qs ipc call controlCenter toggle") })
+    hg.bind({ pattern = { kind = "edge", origin = "down", direction = "up" },   action = hl.dsp.exec_cmd("qs ipc call launcher toggle") })
+
+    -- Three fingers: swipe workspaces, swipe up for the window overview,
+    -- tap for the keyboard, long-press to drag a window.
+    hg.gesture({ pattern = { kind = "swipe", fingers = 3, direction = "horizontal" }, action = "workspace" })
+    hg.bind({ pattern = { kind = "swipe", fingers = 3, direction = "up" }, action = hl.dsp.exec_cmd("qs ipc call overview toggle") })
+    hg.bind({ pattern = { kind = "tap", fingers = 3 }, action = hl.dsp.exec_cmd("qs ipc call osk toggle") })
+    hg.bind({ pattern = { kind = "longpress", fingers = 3 }, action = hl.dsp.window.drag(), mouse = true })
+end
+
 -- Example per-device config
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Devices/ for more
 hl.device({
