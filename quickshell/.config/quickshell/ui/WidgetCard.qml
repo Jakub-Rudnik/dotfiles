@@ -9,7 +9,7 @@ Rectangle {
     property bool selected: false
     property bool flat: true
     property bool bold: false
-    readonly property color contentColor: Theme.foreground
+    property color contentColor: Theme.foreground
     signal clicked()
 
     implicitWidth: content.implicitWidth + 2 * Theme.cardPadding

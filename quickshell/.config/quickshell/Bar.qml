@@ -122,6 +122,9 @@ Scope {
         anchors.top: parent.top
         anchors.topMargin: Settings.islands ? Theme.barMargin : 0
 
+        CapsLockWidget {
+          onClicked: ControlCenterState.toggle(bar.modelData.name)
+        }
         AudioWidget {
           onClicked: ControlCenterState.toggle(bar.modelData.name)
         }
