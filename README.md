@@ -97,3 +97,26 @@ systemctl --user restart wireplumber
   sets Scarlett Solo `period-size = 64`, `headroom = 64` and disables suspend
   so monitoring latency stays low without idle clicks.
 - If it hangs anyway: `systemctl --user restart pipewire pipewire-pulse wireplumber`.
+
+## Tablet mode (ThinkPad X1 Yoga)
+
+```sh
+make deps        # includes wvkbd from the AUR (on-screen keyboard)
+make hyprgrass   # touchscreen gestures plugin; rerun after Hyprland updates
+make install
+```
+
+- Folding the screen back (thinkpad_acpi `hotkey_tablet_mode`) turns on
+  tablet mode in `quickshell/.config/quickshell/services/TabletMode.qml`: the
+  panel, touchscreen and pen auto-rotate (iio-sensor-proxy), the bar grows
+  and gains touch buttons (apps, window overview, keyboard, rotation lock,
+  close window), and wvkbd shows up when a text field gets focus.
+- Control Center tiles: **Tablet** (force tablet mode, e.g. tent mode) and
+  **Auto-rotate** (rotation lock, remembered across restarts).
+- Gestures (hyprgrass, `hyprland.lua`): edge swipe left/right = workspaces,
+  top = Control Center, bottom = app launcher; three fingers: swipe
+  sideways = workspaces, up = window overview, tap = keyboard, long-press =
+  drag window.
+- **Super + Tab** opens the window overview with the mouse too.
+- Never guard `hl.plugin.load()` with `if not hl.plugin.hyprgrass`: Hyprland
+  then loads and unloads the plugin in a loop until it crashes.
